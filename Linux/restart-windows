@@ -1,0 +1,29 @@
+#!/usr/bin/bash
+set -eu
+fail() {
+    if [[ ${1:-} ]]; then /usr/bin/zenity --error --no-markup --title="Restart into Windows" --text="$1" || true; fi
+    exit 1
+}
+target() {
+    local data line
+    data=$(LC_ALL=C /usr/bin/efibootmgr) || return 1
+    [[ $data != *BootNext:* ]] || return 2
+    local -a found=()
+    while IFS= read -r line; do
+        line=${line,,}
+        if [[ $line =~ ^boot([0-9a-f]{4})\*[[:space:]]+windows[[:space:]]boot[[:space:]]manager[[:space:]] ]] &&
+           [[ $line == *',gpt,'*'\efi\microsoft\boot\bootmgfw.efi'* ]]; then
+            found+=("${BASH_REMATCH[1]^^}")
+        fi
+    done <<< "$data"
+    [[ ${#found[@]} == 1 ]] || return 1
+    printf '%s\n' "${found[0]}"
+}
+if [[ ${1:-} == --check ]]; then target; exit; fi
+entry=$(target) || fail "Could not uniquely identify Windows Boot Manager, or another one-time boot is pending. No changes made."
+/usr/bin/zenity --question --default-cancel --no-markup --title="Restart into Windows" --text="Save your work first. Restart into Windows 11 now? Your normal boot order will stay unchanged." --ok-label="Restart into Windows" --cancel-label="Cancel" || exit 0
+[[ $(target) == "$entry" ]] || fail "Boot settings changed. Please try again."
+/usr/bin/pkexec /usr/bin/efibootmgr --bootnext "$entry" >/dev/null || fail "The one-time Windows boot request was cancelled or failed. No restart requested."
+state=$(LC_ALL=C /usr/bin/efibootmgr) || fail "Could not verify BootNext. Windows may be selected for your next boot."
+grep -iqx "BootNext: $entry" <<< "$state" || fail "Windows boot selection could not be verified. Check efibootmgr before restarting."
+/usr/bin/systemctl reboot || fail "Automatic restart failed. Windows is selected for your next boot. Restart manually or run sudo efibootmgr -N to cancel."
