@@ -29,7 +29,7 @@ and administrator privileges. Currently supports English BCDEdit output.
 1. Download the ZIP from **Code -> Download ZIP** and extract it.
 2. Move the `Windows` folder somewhere permanent.
 3. Right-click `Restart-into-Arch.cmd` and select **Show more options -> Send to -> Desktop (create shortcut)**.
-4. Right-click the newly created shortcut and select **Properties → Change Icon**.
+4. Right-click the newly created shortcut and select **Properties -> Change Icon**.
 5. Browse to `ArchLinux.ico` and apply the changes.
 6. Rename the shortcut to **Restart into Arch Linux**.
 
