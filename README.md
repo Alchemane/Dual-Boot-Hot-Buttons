@@ -6,7 +6,7 @@ Restart into Windows 11 from Arch Linux with a desktop shortcut. The shortcut us
 
 Requires a UEFI system with one active Windows Boot Manager entry on a GPT disk, systemd and a graphical polkit authentication agent. Developed on KDE Plasma.
 
-1. Download the ZIP from **Code → Download ZIP** and extract it.
+1. Download the ZIP from **Code** then **Download ZIP** and extract it.
 2. Open a terminal in the extracted folder containing `Linux`.
 3. Run these commands. Only the package installation needs sudo.
 
